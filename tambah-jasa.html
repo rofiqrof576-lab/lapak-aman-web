@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buka Lapak - LapakAman</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: #f0f2f5; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .card-form { background: white; padding: 30px; border-radius: 15px; width: 100%; max-width: 450px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        label { display: block; margin-top: 15px; font-weight: bold; font-size: 13px; color: #333; }
+        input, select, textarea { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #ddd; border-radius: 8px; font-size: 14px; outline: none; }
+        button { width: 100%; padding: 15px; background: #28a745; color: white; border: none; border-radius: 8px; font-weight: bold; margin-top: 25px; cursor: pointer; font-size: 16px; transition: 0.3s; }
+        button:hover { background: #218838; }
+    </style>
+</head>
+<body>
+    <div class="card-form">
+        <h2 style="text-align:center; color:#003580">Buka Lapak Baru 🚀</h2>
+        <form id="fJ">
+            <label>Kategori</label>
+            <select id="kat"><option>Jual Email</option><option>Game (Joki/Topup)</option><option>Lain-lain</option></select>
+            <label>Nama Jasa</label><input type="text" id="nam" placeholder="Contoh: Gmail Fresh 2024" required>
+            <label>Harga (Rp)</label><input type="number" id="har" placeholder="Contoh: 5000" required>
+            <label>Deskripsi</label><textarea id="des" rows="3" placeholder="Detail jasa..." required></textarea>
+            <label>WA Penjual (08...)</label><input type="text" id="waa" placeholder="0838..." required>
+            <label>PIN Rahasia (4 Angka)</label><input type="password" id="pin" maxlength="4" placeholder="Penting untuk Edit/Hapus" required>
+            <button type="submit">Posting Sekarang</button>
+        </form>
+    </div>
+    <script>
+        document.getElementById('fJ').onsubmit = async (e) => {
+            e.preventDefault();
+            const data = {
+                kategori: document.getElementById('kat').value,
+                namaJasa: document.getElementById('nam').value,
+                harga: document.getElementById('har').value,
+                deskripsi: document.getElementById('des').value,
+                wa: document.getElementById('waa').value,
+                pin: document.getElementById('pin').value
+            };
+            await fetch('/api/jasa', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(data) });
+            window.location.href = '/';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LapakAman.com - Jasa & Akun Terpercaya</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: #f0f2f5; margin: 0; padding-bottom: 80px; }
+        header { background: #003580; color: white; padding: 20px; text-align: center; border-bottom: 5px solid #28a745; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        header h1 { margin: 0; font-size: 26px; font-weight: 800; }
+        header span { color: #28a745; }
+        .container { max-width: 600px; margin: 15px auto; padding: 0 10px; }
+        .card { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; border: 1px solid #ddd; overflow: hidden; }
+        .admin-bar { background: #fff1f1; padding: 5px 15px; display: flex; justify-content: flex-end; gap: 10px; font-size: 11px; border-bottom: 1px solid #eee; font-weight: 600; }
+        .card-body { padding: 20px; }
+        .price { color: #28a745; font-weight: 800; font-size: 1.5rem; display: block; margin: 8px 0; }
+        .card-footer { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; border-top: 1px solid #eee; background: #fafafa; }
+        .btn-chat { background: #25D366; color: white; text-align: center; padding: 10px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 13px; }
+        .btn-rekber { background: #003580; color: white; text-align: center; padding: 10px; border-radius: 8px; text-decoration: none; font-weight: bold; font-size: 13px; }
+        
+        /* Komentar FB Style */
+        .comment-section { background: #fdfdfd; padding: 15px; border-top: 1px solid #eee; }
+        .comment-bubble { background: #f0f2f5; padding: 8px 15px; border-radius: 18px; display: inline-block; margin-bottom: 4px; font-size: 13px; max-width: 90%; }
+        .replies { margin-left: 35px; border-left: 2px solid #ddd; padding-left: 10px; margin-top: 5px; }
+        .input-group { display: flex; gap: 5px; margin-top: 8px; }
+        .input-group input { flex: 1; padding: 8px 15px; border: 1px solid #ddd; border-radius: 20px; font-size: 12px; outline: none; }
+        .btn-send { background: #003580; color: white; border: none; padding: 0 15px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+        .btn-float { position: fixed; bottom: 25px; right: 20px; background: #28a745; color: white; padding: 14px 28px; border-radius: 50px; text-decoration: none; font-weight: 800; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body>
+    <header><h1>Lapak<span>Aman</span>.com</h1></header>
+    <div class="container" id="wadahJasa"></div>
+    <a href="tambah-jasa" class="btn-float">+ Posting Jasa</a>
+
+    <script>
+        async function loadJasa() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const isAdmin = urlParams.get('admin') === 'boy';
+
+            const res = await fetch('/api/jasa');
+            const data = await res.json();
+            document.getElementById('wadahJasa').innerHTML = data.reverse().map(j => `
+                <div class="card">
+                    <div class="admin-bar">
+                        <span style="color:blue; cursor:pointer" onclick="editJasa('${j.id}','${j.namaJasa}','${j.harga}')">✏️ Edit</span>
+                        <span style="color:red; cursor:pointer" onclick="hapusJasa('${j.id}')">🗑️ Hapus</span>
+                    </div>
+                    <div class="card-body">
+                        <small style="color:#777; font-weight:600">${j.kategori.toUpperCase()}</small>
+                        <h3 style="margin:5px 0; font-weight:700">${j.namaJasa}</h3>
+                        <span class="price">Rp ${parseInt(j.harga).toLocaleString('id-ID')}</span>
+                        <p style="font-size:14px; color:#444">${j.deskripsi}</p>
+                    </div>
+                    <div class="card-footer">
+                        <a href="https://wa.me/62${j.wa.substring(1)}" class="btn-chat" target="_blank">Chat Penjual</a>
+                        <a href="checkout?harga=${j.harga}" class="btn-rekber">Beli Rekber</a>
+                    </div>
+                    <div class="comment-section">
+                        ${(j.comments || []).map(c => `
+                            <div style="margin-bottom:10px">
+                                <div class="comment-bubble"><b>${c.nama}</b><br>${c.teks}</div><br>
+                                <button style="border:none; background:none; font-size:11px; color:#666; font-weight:bold; cursor:pointer; margin-left:10px" onclick="document.getElementById('r-${c.idKomen}').style.display='block'">Balas</button>
+                                <div class="replies">
+                                    ${(c.replies || []).map(r => `<div class="comment-bubble" style="background:#eee"><b>${r.nama}</b>: ${r.teks}</div><br>`).join('')}
+                                </div>
+                                <div id="r-${c.idKomen}" class="input-group" style="display:none; margin-left:35px">
+                                    <input type="text" id="rn-${c.idKomen}" placeholder="Nama" style="width:60px">
+                                    <input type="text" id="rt-${c.idKomen}" placeholder="Balas...">
+                                    <button class="btn-send" onclick="balasKomen('${j.id}','${c.idKomen}')">Ok</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                        <div class="input-group">
+                            <input type="text" id="kn-${j.id}" placeholder="Nama" style="width:60px">
+                            <input type="text" id="kt-${j.id}" placeholder="Tulis testimoni...">
+                            <button class="btn-send" onclick="tambahKomen('${j.id}')">Kirim</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function tambahKomen(id) {
+            const nama = document.getElementById(`kn-${id}`).value;
+            const teks = document.getElementById(`kt-${id}`).value;
+            await fetch(`/api/jasa/${id}/komen`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({nama, teks}) });
+            loadJasa();
+        }
+
+        async function balasKomen(id, idK) {
+            const nama = document.getElementById(`rn-${idK}`).value;
+            const teks = document.getElementById(`rt-${idK}`).value;
+            await fetch(`/api/jasa/${id}/komen/${idK}/balas`, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({nama, teks}) });
+            loadJasa();
+        }
+
+        async function hapusJasa(id) {
+            const admin = new URLSearchParams(window.location.search).get('admin');
+            let pin = admin === 'boy' ? '' : prompt("Masukkan PIN 4 Angka Postingan ini:");
+            const res = await fetch(`/api/jasa/${id}`, { method: 'DELETE', headers: {'x-pin': pin, 'x-admin': admin}});
+            if(res.ok) { alert("Terhapus!"); loadJasa(); } else alert("PIN SALAH!");
+        }
+
+        async function editJasa(id, n, h) {
+            const admin = new URLSearchParams(window.location.search).get('admin');
+            let pin = admin === 'boy' ? '' : prompt("Masukkan PIN 4 Angka Postingan ini:");
+            const nB = prompt("Nama Jasa Baru:", n); const hB = prompt("Harga Baru:", h);
+            const res = await fetch(`/api/jasa/${id}`, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({pin, isAdmin: admin, dataBaru: {namaJasa: nB, harga: hB}})});
+            if(res.ok) { alert("Berhasil diubah!"); loadJasa(); } else alert("PIN SALAH!");
+        }
+        loadJasa();
+    </script>
+</body>
+</html>

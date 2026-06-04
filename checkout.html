@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bayar Rekber - LapakAman</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: #f0f2f5; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .pay-card { background: white; padding: 30px; border-radius: 15px; width: 100%; max-width: 400px; text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.1); border-top: 6px solid #003580; }
+        .box { background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0; text-align: left; border: 1px solid #eee; }
+        .bank { background: #f0f7ff; padding: 15px; border-radius: 10px; border-left: 5px solid #003580; text-align: left; margin-bottom: 25px; }
+        .btn-wa { display: block; background: #25D366; color: white; padding: 15px; border-radius: 10px; text-decoration: none; font-weight: bold; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <div class="pay-card">
+        <h2 style="color:#003580">💰 Bayar Rekber</h2>
+        <input type="number" id="hB" placeholder="Harga Jasa" oninput="hitung()" style="width:100%; padding:12px; border-radius:8px; border:1px solid #ddd; outline:none; font-size:16px">
+        <div class="box">
+            <div style="display:flex; justify-content:space-between; margin-bottom:10px"><span>Fee Rekber (1.5%):</span> <span id="fB" style="font-weight:bold">Rp 0</span></div>
+            <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:18px; color:#28a745; border-top:1px solid #ddd; pt:10px"><span>Total:</span> <span id="tB">Rp 0</span></div>
+        </div>
+        <div class="bank">
+            <small style="color:#003580; font-weight:bold">Transfer SeaBank:</small><br>
+            <strong style="font-size:20px">9012 4164 7831</strong><br>
+            <small>a/n Boy</small>
+        </div>
+        <a href="#" id="wB" class="btn-wa">Konfirmasi WhatsApp</a>
+        <a href="/" style="display:block; margin-top:15px; color:#666; text-decoration:none; font-size:13px">← Batal</a>
+    </div>
+    <script>
+        const urlP = new URLSearchParams(window.location.search);
+        if(urlP.get('harga')) { document.getElementById('hB').value = urlP.get('harga'); setTimeout(hitung, 100); }
+        function hitung() {
+            let h = document.getElementById('hB').value || 0;
+            let f = h * 0.015; if (f < 2000 && h > 0) f = 2000; f = Math.ceil(f);
+            let t = parseInt(h) + f;
+            document.getElementById('fB').innerText = "Rp " + f.toLocaleString('id-ID');
+            document.getElementById('tB').innerText = "Rp " + t.toLocaleString('id-ID');
+            document.getElementById('wB').href = `https://wa.me/6283869088081?text=Halo Admin Boy, saya mau konfirmasi rekber sebesar Rp${t.toLocaleString('id-ID')}`;
+        }
+    </script>
+</body>
+</html>
